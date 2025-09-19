@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Carta de Amor</title>
+  <style>
+    :root{
+      --bg:#0f0723;
+      --card:#fff5f8;
+      --accent:#ff4d6d;
+      --muted:#6b6b83;
+      --glass: rgba(255,255,255,0.06);
+      --width: min(720px, 92%);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(ellipse at 10% 10%, #2b183a 0%, transparent 20%),
+                  radial-gradient(ellipse at 90% 90%, #1b1530 0%, transparent 25%),
+                  var(--bg);
+      color:#111;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:1rem;
+    }
+
+    .floating{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .heart{
+      position:absolute;
+      width:22px;height:22px;
+      transform:translate(-50%,-50%);
+      opacity:0.9;
+      animation: float linear infinite;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+    }
+    @keyframes float{
+      0%{transform:translateY(20vh) scale(0.6); opacity:0}
+      10%{opacity:0.9}
+      100%{transform:translateY(-30vh) scale(1.1); opacity:0}
+    }
+
+    .card{
+      position:relative;
+      width:var(--width);
+      max-width:100%;
+      background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,247,249,0.98));
+      border-radius:18px;
+      box-shadow:0 12px 40px rgba(8,6,20,0.6);
+      padding:1.5rem;
+      z-index:2;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.06);
+    }
+
+    .header{
+      display:flex;gap:0.8rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap;
+    }
+    .avatar{
+      width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff9bb3);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:24px;
+      box-shadow:0 6px 18px rgba(255,77,109,0.18) inset;
+      flex-shrink:0;
+    }
+    h1{margin:0;font-size:1.2rem}
+    p.sub{margin:0;color:var(--muted);font-size:0.9rem}
+
+    .letter{
+      margin-top:1rem;
+      padding:1rem;
+      background:var(--card);
+      border-radius:12px;
+      min-height:140px;
+      line-height:1.6;
+      color:#2b1a2b;
+      font-size:1rem;
+      white-space:pre-wrap;
+      box-shadow:0 6px 18px rgba(11,7,12,0.06);
+      position:relative;
+      word-wrap:break-word;
+    }
+
+    .controls{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+    button{
+      background:var(--accent);border:0;padding:.6rem .9rem;border-radius:10px;color:white;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(255,77,109,0.15);flex:1 1 auto;text-align:center
+    }
+    button.secondary{background:transparent;color:var(--accent);border:1px solid rgba(255,77,109,0.16)}
+
+    .typed{font-family: 'Georgia', serif; font-size:1.03rem; color:#321827}
+
+    .signature{display:flex;justify-content:flex-end;margin-top:1rem;color:var(--muted);font-style:italic;flex-wrap:wrap}
+
+    @media (max-width:480px){
+      .card{padding:1rem}
+      .avatar{width:46px;height:46px;font-size:20px}
+      h1{font-size:1rem}
+      .letter{font-size:0.95rem;min-height:120px}
+    }
+
+    @media print{body{background:white} .floating, .controls{display:none}}
+  </style>
+</head>
+<body>
+  <div class="floating" aria-hidden="true"></div>
+
+  <main class="card" role="main">
+    <div class="header">
+      <div class="avatar">❤</div>
+      <div>
+        <h1>Carta para ti</h1>
+        <p class="sub">Pulsa "Leer carta" para revelar el mensaje.</p>
+      </div>
+    </div>
+
+    <section class="letter" id="letter" aria-live="polite">
+      <div id="typed" class="typed"></div>
+    </section>
+
+    <div class="signature">Con cariño, — Miguel Angel</div>
+
+    <div class="controls">
+      <button id="reveal">Leer carta</button>
+      <button id="replay" class="secondary">Reiniciar</button>
+      <label style="flex:1 1 100%;display:flex;gap:.5rem;align-items:center;justify-content:flex-end">
+        <input id="audioFile" type="file" accept="audio/*" style="display:none">
+        <button id="choose" class="secondary" type="button">Subir música</button>
+        <button id="playAudio" class="secondary" type="button">Play/Pausa</button>
+      </label>
+    </div>
+  </main>
+
+  <script>
+    const message = `Hola, mi niña.\n\nHoy agradezco mucho a Dios por dejarme pasar otro día a tu lado, otro mes a tu lado, otro año a tu lado, otro cumpleaños más a tu lado y los muchos que seguramente nos esperan.\nEs la primera vez que hago algo así por alguien, por lo que me resulta difícil ser detallista y describirte lo agradecido que estoy de que hayas llegado a mi vida.\nDesde que te conocí, las cosas más simples me resultaron tan emocionantes y llenaron de color mis días, cada día que he pasado a tu lado me ha encantado descubrir algo nuevo de ti y enamorarme locamente de todo lo que te distingue, de todo lo que te hace especial y valiosa.\nEres una niña muy linda y gentil, una mujer muy ingeniosa y trabajadora, no te miento cuando digo que eres alguien fuera de este mundo y temo porque este tesoro se me vaya algún día de mis brazos, siempre pido por tu bienestar y porque todo lo que te propongas te resulte de maravilla, un paraíso como tu solo merece ser tratado con amor y respeto.\nPor eso en este día agradezco la oportunidad de una vez más decirte: ¡Feliz cumpleaños! Y ¡Felices 20 añitos! y que te amo y te amare por el resto de mis días, y que Dios nos permita seguir escribiendo la historia de este hermoso cuento a tu lado.\nY termino esta pequeña expresión de amor con el idioma que tanto disfrutamos pasar nuestros días de escuela juntos: Ich liebe dich ❤\nSiempre tuyo❤\nCon amor, Miguel Angel`;
+
+    const floating = document.querySelector('.floating');
+    function createHearts(n=12){
+      for(let i=0;i<n;i++){
+        const hr = document.createElement('div');
+        hr.className='heart';
+        hr.innerHTML = `
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="url(#g)" d="M12 21s-8-6.5-8-11.5S7 2 12 6.5 20 3.5 20 9.5 12 21 12 21z"></path>
+            <defs>
+              <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#ff4d6d"/>
+                <stop offset="100%" stop-color="#ff9bb3"/>
+              </linearGradient>
+            </defs>
+          </svg>`;
+        const left = Math.random()*100;
+        const top = 60 + Math.random()*40;
+        const dur = 8 + Math.random()*8;
+        hr.style.left = left + '%';
+        hr.style.top = top + 'vh';
+        hr.style.animationDuration = dur + 's';
+        floating.appendChild(hr);
+      }
+    }
+    createHearts(14);
+
+    const typedEl = document.getElementById('typed');
+    const revealBtn = document.getElementById('reveal');
+    const replayBtn = document.getElementById('replay');
+
+    let typing = false;
+    function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+    async function typeMessage(text){
+      typing = true;
+      typedEl.textContent = '';
+      for(let i=0;i<text.length;i++){
+        const ch = text[i];
+        typedEl.textContent += ch;
+        if(ch === '\n') await sleep(400);
+        else if([',','.','!','?'].includes(ch)) await sleep(80);
+        else await sleep(28 + Math.random()*35);
+      }
+      typing = false;
+    }
+
+    revealBtn.addEventListener('click', ()=>{
+      if(typing) return;
+      typeMessage(message);
+    });
+
+    replayBtn.addEventListener('click', ()=>{
+      if(typing) return;
+      typedEl.textContent = '';
+    });
+
+    let audio = null;
+    const audioInput = document.getElementById('audioFile');
+    const chooseBtn = document.getElementById('choose');
+    const playBtn = document.getElementById('playAudio');
+
+    chooseBtn.addEventListener('click', ()=> audioInput.click());
+
+    audioInput.addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      if(audio) { audio.pause(); audio.src = ''; }
+      audio = new Audio(URL.createObjectURL(file));
+      audio.loop = true;
+      audio.play().catch(()=>{});
+      playBtn.textContent = 'Pausa';
+    });
+
+    playBtn.addEventListener('click', ()=>{
+      if(!audio) return;
+      if(audio.paused){audio.play(); playBtn.textContent='Pausa'}
+      else {audio.pause(); playBtn.textContent='Play'}
+    });
+  </script>
+</body>
+</html>
